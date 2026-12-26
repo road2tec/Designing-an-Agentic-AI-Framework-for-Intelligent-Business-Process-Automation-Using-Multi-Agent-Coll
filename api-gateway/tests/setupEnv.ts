@@ -1,0 +1,10 @@
+process.env.NODE_ENV = 'test';
+process.env.PORT = '4000';
+process.env.MONGODB_URI = 'mongodb://127.0.0.1:27017/retail_test';
+process.env.MONGODB_DB_NAME = 'retail_test';
+process.env.JWT_SECRET = 'test-only-jwt-secret-key-at-least-32-chars-long';
+process.env.JWT_EXPIRES_IN = '24h';
+process.env.CORS_ORIGINS = 'http://localhost:3000';
+process.env.SEED_DEMO_PASSWORD = 'TestPassword123';
+process.env.AGENT_SERVICE_URL = 'http://127.0.0.1:8000';
+process.env.INTERNAL_SERVICE_KEY = 'test-internal-service-key-32-chars';
