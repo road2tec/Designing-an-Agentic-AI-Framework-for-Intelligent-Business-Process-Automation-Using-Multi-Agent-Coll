@@ -99,6 +99,32 @@ npm run lint
 npm test
 ```
 
+## Documentation
+
+- [Project Specification](PROJECT_SPEC.md)
+- [API Reference](docs/API.md)
+- [Postman Collection](docs/RetailMind.postman_collection.json)
+
+## Governance & Task Flow
+
+1. Every task submitted via `POST /api/v1/tasks` flows through:
+   `RECEIVED -> ROUTED -> REASONING -> AWAITING_APPROVAL -> EXECUTING -> COMPLETED` (or `REJECTED` / `FAILED`).
+2. **Human-in-the-Loop Rules**:
+   - **Refund limit**: Refunds up to **Rs. 2,000** execute directly; refunds above **Rs. 2,000** pause for Manager approval.
+   - **Purchase Orders**: All Purchase Orders require Manager approval.
+   - **Expiry & Audit**: Pending approvals expire as `REJECTED` after 24 hours. All routing, tool calls, policy checks, and decisions are recorded in an append-only `audit_logs` collection.
+
+## Demo Accounts (Seeded)
+
+All demo accounts use the password configured in `api-gateway/.env` (`SEED_DEMO_PASSWORD`):
+
+| Role | Email | Key Capabilities |
+| :--- | :--- | :--- |
+| **Customer** | `customer@retailmind.test` | Shop, place orders, track shipments, support chat (RAG), returns & refunds |
+| **Staff** | `staff@retailmind.test` | Inventory & low-stock alerts, orders, Ask Agent (Live Agent View) |
+| **Manager** | `manager@retailmind.test` | Approve/reject pending actions, KPI dashboard, agents, audit logs |
+| **Owner** | `owner@retailmind.test` | Store insights, user & role management, policy limits, audit logs |
+
 ## Common Issues
 
 - **`Environment configuration validation failed`**: One or more required `.env` variables are missing or invalid (e.g. `JWT_SECRET` < 32 chars).
