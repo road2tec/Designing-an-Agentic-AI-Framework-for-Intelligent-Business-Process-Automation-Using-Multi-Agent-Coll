@@ -36,7 +36,7 @@ def build_agent_registry(environment: str) -> dict[str, AgentRegistryEntry]:
             colour_key="fulfilment",
             capabilities=["assign_location", "book_shipment", "track_shipment", "reconcile_stock"],
             allowed_roles=["staff", "manager", "owner"],
-            status="planned",
+            status="active",
             role_prompt=(
                 "Supply chain fulfilment order delivery warehouse store location "
                 "courier book shipment track shipment split shipment reconcile stock"
@@ -49,7 +49,7 @@ def build_agent_registry(environment: str) -> dict[str, AgentRegistryEntry]:
             colour_key="customer",
             capabilities=["search_knowledge", "get_order_status", "create_return", "initiate_refund"],
             allowed_roles=["customer", "staff", "manager", "owner"],
-            status="planned",
+            status="active",
             role_prompt=(
                 "Customer experience support policy faq order status return eligibility "
                 "create return initiate refund recommend products"
@@ -62,7 +62,7 @@ def build_agent_registry(environment: str) -> dict[str, AgentRegistryEntry]:
             colour_key="insight",
             capabilities=["get_daily_sales", "detect_anomaly", "breakdown_by", "estimate_impact"],
             allowed_roles=["manager", "owner"],
-            status="planned",
+            status="active",
             role_prompt=(
                 "Business decision intelligence daily sales expenses revenue loss "
                 "anomaly detection z-score breakdown impact analysis"

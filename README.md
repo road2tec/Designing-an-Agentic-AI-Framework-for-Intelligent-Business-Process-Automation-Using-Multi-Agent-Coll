@@ -1,95 +1,107 @@
-# RetailMind AI — Step 1: Backend Base
+# RetailMind AI
 
-RetailMind AI is an agentic AI framework that automates retail store processes using multiple AI agents with human-in-the-loop approval.
+RetailMind AI is an agentic AI framework that automates retail store processes using multiple specialized AI agents with human-in-the-loop governance and real-time mobile visibility.
 
-This repository currently implements **Step 1: Backend Base (`api-gateway`)** using Node.js 22.13+, TypeScript (strict mode), Express, Mongoose (MongoDB Atlas), ioredis (hosted Redis), Zod, Helmet, CORS, Pino, Jest, and Supertest.
-
-## Folder Structure
+## Architecture Overview
 
 ```text
 retailmind-ai/
-  api-gateway/       # Express + TypeScript API Gateway
-    src/
-      config/        # Env validation (Zod), MongoDB, Redis, Pino logger
-      models/        # 19 typed Mongoose schemas
-      routes/        # Express route definitions
-      controllers/   # Request/response handlers
-      services/      # Business logic
-      middleware/    # Auth, roles, validation, error handling, rate limiting
-      validators/    # Zod request schemas
-      utils/         # Paise/rupees helpers, response helpers, AppError
-      seed/          # Deterministic Indian retail seed script
-      app.ts         # Express app (exported for tests)
-      server.ts      # HTTP server entrypoint (0.0.0.0:PORT)
-    tests/           # Jest + Supertest integration tests
-    .env.example
-  agent-service/     # Placeholder for Step 2+ (Python AI agents)
-  mobile-app/        # Placeholder for Step 2+ (Mobile client)
-  docs/              # API documentation & Postman collection
-  .gitignore
+  api-gateway/       # Node.js 22+ / Express / TypeScript / Mongoose / Socket.IO (port 4000)
+  agent-service/     # Python 3.11+ / FastAPI / LangGraph / Pydantic (port 8000)
+  mobile-app/        # Expo SDK 58 / React Native / Expo Router / Redux Toolkit / Reanimated
+  docs/              # API reference (API.md) & Postman collection
+  PROJECT_SPEC.md    # Full project specification
   README.md
 ```
+
+### Multi-Agent System
+1. **Merchandising & Procurement (`procurement`)**: Demand forecasting, reorder points, supplier ranking, purchase order drafting.
+2. **Supply Chain & Fulfilment (`fulfilment`)**: Location assignment, stock checks, shipment booking, tracking, stock reconciliation.
+3. **Customer Experience (`customer`)**: RAG policy/FAQ search, order status, return eligibility, returns & refunds (governance-checked above Rs. 2,000).
+4. **Business Decision Intelligence (`insight`)**: Daily sales & expense analysis, anomaly detection ($z$-score), category breakdowns, impact estimation.
 
 ## Prerequisites
 
 - **Node.js** `>= 22.13.0`
-- **Hosted MongoDB Atlas** cluster (`MONGODB_URI`)
-- **Hosted Redis** instance (`REDIS_URL`)
+- **Python** `3.11+`
+- **MongoDB** (Local MongoDB Community / Compass at `mongodb://127.0.0.1:27017` or MongoDB Atlas)
+- **Expo Go** on Android/iOS (SDK 58)
 
-## Setup (Windows PowerShell)
+## Environment Setup (Windows PowerShell)
 
-1. **Install dependencies:**
+1. **API Gateway (`api-gateway/.env`)**:
    ```powershell
    cd api-gateway
-   npm install
-   ```
-
-2. **Create `.env` from `.env.example`:**
-   ```powershell
    Copy-Item .env.example .env
-   ```
-
-3. **Generate a strong `JWT_SECRET` (at least 32 characters):**
-   ```powershell
    node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
    ```
+   Set `MONGODB_URI`, `MONGODB_DB_NAME=retail_db`, `JWT_SECRET` (generated above), `INTERNAL_SERVICE_KEY` (matching `agent-service`), `AGENT_SERVICE_URL=http://127.0.0.1:8000`, and `SEED_DEMO_PASSWORD`.
 
-4. **Fill in `.env`:**
-   - `NODE_ENV=development`
-   - `PORT=4000`
-   - `MONGODB_URI=` your MongoDB Atlas connection string
-   - `MONGODB_DB_NAME=retail_db`
-   - `REDIS_URL=` your hosted Redis URL (`redis://...` or `rediss://...`)
-   - `JWT_SECRET=` the generated 96-char hex string
-   - `JWT_EXPIRES_IN=24h`
-   - `CORS_ORIGINS=http://localhost:3000` (or `*` for local mobile testing)
-   - `SEED_DEMO_PASSWORD=` a strong password (>= 8 chars, letter + number) for demo accounts
+2. **Agent Service (`agent-service/.env`)**:
+   ```powershell
+   cd agent-service
+   Copy-Item .env.example .env
+   ```
+   Set `MONGODB_URI`, `MONGODB_DB_NAME=retail_db`, `INTERNAL_SERVICE_KEY` (matching `api-gateway`), `GATEWAY_EVENT_CALLBACK_URL=http://127.0.0.1:4000/api/v1/internal/events`, and `DEMO_MODE=true` (or configure `LLM_PROVIDER` & `LLM_API_KEY`).
 
-## Run Commands
+3. **Mobile App (`mobile-app/.env`)**:
+   ```powershell
+   cd mobile-app
+   Copy-Item .env.example .env
+   ```
+   Find your laptop's Wi-Fi IPv4 address with `ipconfig` and set `EXPO_PUBLIC_API_URL=http://<YOUR-LAPTOP-IP>:4000`.
 
-Run from `api-gateway/`:
+## Running All 3 Services (3 PowerShell Terminals)
+
+**Terminal 1 — API Gateway:**
+```powershell
+cd api-gateway
+npm install
+npm run seed
+npm run dev
+```
+
+**Terminal 2 — Agent Service:**
+```powershell
+cd agent-service
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+**Terminal 3 — Mobile App:**
+```powershell
+cd mobile-app
+npm install
+npx expo start
+```
+
+## Verification & Test Commands
 
 ```powershell
-# Development (watch mode)
-npm run dev
+# Agent Service
+cd agent-service
+.\.venv\Scripts\python.exe -m pytest -v
 
-# Seed database (refuses to run in production; stops if data exists unless --reset)
-npm run seed
-npm run seed -- --reset
-
-# Typecheck, lint, test, and build
+# API Gateway
+cd api-gateway
 npm run typecheck
 npm run lint
 npm test
 npm run build
 
-# Start compiled production build
-npm start
+# Mobile App
+cd mobile-app
+npx expo-doctor
+npm run typecheck
+npm run lint
+npm test
 ```
 
-## Common Errors
+## Common Issues
 
-- **`Environment configuration validation failed`**: One or more required variables in `.env` are missing or invalid (e.g., `JWT_SECRET` < 32 characters). Check `.env` against `.env.example`.
-- **`MONGODB_URI` connection timeout**: Ensure your current IP address is allowlisted in MongoDB Atlas Network Access.
-- **`EADDRINUSE` on port 4000**: Another process is using port 4000. Stop it or change `PORT` in `.env`.
-- **Seed refused**: The seed script refuses to run when `NODE_ENV=production`, or when data already exists without `--reset`.
+- **`Environment configuration validation failed`**: One or more required `.env` variables are missing or invalid (e.g. `JWT_SECRET` < 32 chars).
+- **Phone cannot reach API Gateway**: Ensure your laptop and phone are on the same Wi-Fi, `EXPO_PUBLIC_API_URL` uses your laptop's LAN IP (not `localhost`), and Windows Firewall allows inbound TCP port `4000`.
+- **Expo Go `Failed to download remote update`**: Ensure your phone and laptop are on the same Wi-Fi, or run `npx expo start --tunnel` if local LAN discovery is blocked.
+- **Seed refused**: The seed script refuses to run when `NODE_ENV=production`, or when data already exists without `npm run seed -- --reset`.

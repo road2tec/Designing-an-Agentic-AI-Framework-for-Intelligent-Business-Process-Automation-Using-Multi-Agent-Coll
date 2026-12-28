@@ -1,13 +1,19 @@
 import React from 'react';
-import { PlaceholderTabScreen } from '@/features/shared/PlaceholderTabScreen';
+import { AskAgentScreen } from '@/features/agents/AskAgentScreen';
 
-export default function CustomerSupportScreen() {
+const CUSTOMER_SUGGESTIONS = [
+  'What is your return policy?',
+  'Check status of ORD-2026-0001',
+  'Request return and refund for ORD-2026-0001',
+  'Recommend grocery products',
+];
+
+export default function CustomerSupportRoute() {
   return (
-    <PlaceholderTabScreen
+    <AskAgentScreen
       title="Customer Support AI"
-      stepLabel="Step 6"
-      icon="chatbubble-ellipses-outline"
-      description="Ask about store policies, order status, product recommendations, or initiate a return."
+      subtitle="Ask about store policies, order tracking, returns, or recommendations."
+      suggestions={CUSTOMER_SUGGESTIONS}
     />
   );
 }

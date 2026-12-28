@@ -240,6 +240,8 @@ class BaseReActAgent:
         action_payload: dict[str, Any] = {"note": note}
         if "poPayload" in proposal:
             action_payload["poPayload"] = proposal["poPayload"]
+        if "refundPayload" in proposal:
+            action_payload["refundPayload"] = proposal["refundPayload"]
         execution_key = f"{task_id}:{action_type}:{value_paise}"
 
         policy_decision = await evaluate_action_policy(

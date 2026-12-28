@@ -1,4 +1,5 @@
 import asyncio
+from dataclasses import replace
 import os
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -101,6 +102,7 @@ async def test_1_routing_threshold_embedding_and_llm():
 async def test_2_planned_agent_gives_agent_not_available():
     db, redis = make_test_db_and_redis()
     registry = build_agent_registry("test")
+    registry["insight"] = replace(registry["insight"], status="planned")
     llm = ScriptedLLM()
     for aid, entry in registry.items():
         llm.embeddings[entry.role_prompt] = [1.0, 0.0] if aid == "insight" else [0.0, 1.0]

@@ -14,6 +14,9 @@ from app.memory.context import save_task_context
 from app.orchestrator.registry import AgentRegistryEntry
 from app.orchestrator.router import OrchestratorRouter
 from app.orchestrator.state_machine import TaskState, transition_task_status
+from app.tools.customer_tools import build_customer_tool_registry
+from app.tools.fulfilment_tools import build_fulfilment_tool_registry
+from app.tools.insight_tools import build_insight_tool_registry
 from app.tools.procurement_tools import build_procurement_tool_registry
 from app.tools.registry import ToolRegistry, build_system_check_tool_registry
 
@@ -21,6 +24,12 @@ from app.tools.registry import ToolRegistry, build_system_check_tool_registry
 def get_tool_registry_for_agent(agent_id: str) -> ToolRegistry:
     if agent_id == "procurement":
         return build_procurement_tool_registry()
+    if agent_id == "fulfilment":
+        return build_fulfilment_tool_registry()
+    if agent_id == "customer":
+        return build_customer_tool_registry()
+    if agent_id == "insight":
+        return build_insight_tool_registry()
     return build_system_check_tool_registry()
 
 

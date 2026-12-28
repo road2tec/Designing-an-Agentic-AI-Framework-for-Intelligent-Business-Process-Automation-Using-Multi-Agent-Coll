@@ -2,7 +2,9 @@ import re
 from typing import Any
 
 _EMAIL_RE = re.compile(r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+")
-_PHONE_RE = re.compile(r"(?:\+?\d{1,3}[\s-]?)?(?:\(?\d{3,5}\)?[\s-]?)?\d{3,5}[\s-]?\d{4,5}")
+_PHONE_RE = re.compile(
+    r"(?<![A-Za-z0-9-])(?:\+?\d{1,3}[\s-]?)?(?:\(?\d{3,5}\)?[\s-]?)?\d{3,5}[\s-]?\d{4,5}\b"
+)
 _PIN_ADDRESS_RE = re.compile(
     r"\b\d{1,4}[A-Za-z]?(?:,\s*|\s+)[A-Za-z0-9\s,.-]{4,40}\b(?:Pin|PIN|Pincode)?\s*\d{6}\b"
 )

@@ -97,6 +97,155 @@ class DemoLLMProvider(LLMProvider):
         sku = sku_match.group(1) if sku_match else "GRN-001"
         is_procurement = "you are procurement" in system_prompt.lower()
 
+        is_customer = "you are customer" in system_prompt.lower()
+        if is_customer:
+            ord_match = re.search(r"\b(ORD-\d{4}-\d{4})\b", user_prompt.upper())
+            order_ref = ord_match.group(1) if ord_match else "ORD-2026-0001"
+            obs_lines = [
+                line[len("tool_result:"):].strip()
+                for line in user_prompt.splitlines()
+                if line.startswith("tool_result:")
+            ]
+            if not obs_lines:
+                if "return" in lower or "refund" in lower:
+                    if "policy" in lower:
+                        return {
+                            "action": "tool",
+                            "tool_name": "search_knowledge",
+                            "tool_args": {"query": "return refund policy"},
+                            "summary": "Searching store return and refund policy.",
+                        }
+                    return {
+                        "action": "tool",
+                        "tool_name": "check_return_eligibility",
+                        "tool_args": {"order_id_or_number": order_ref},
+                        "summary": f"Checking return eligibility for {order_ref}.",
+                    }
+                if "order" in lower or "status" in lower or "track" in lower:
+                    return {
+                        "action": "tool",
+                        "tool_name": "get_order_status",
+                        "tool_args": {"order_id_or_number": order_ref},
+                        "summary": f"Checking order status for {order_ref}.",
+                    }
+                if "recommend" in lower or "suggest" in lower or "buy" in lower:
+                    return {
+                        "action": "tool",
+                        "tool_name": "recommend_products",
+                        "tool_args": {"query": ""},
+                        "summary": "Finding top store products.",
+                    }
+                return {
+                    "action": "tool",
+                    "tool_name": "search_knowledge",
+                    "tool_args": {"query": user_prompt[:120]},
+                    "summary": "Searching store FAQ and policy knowledge.",
+                }
+
+            if len(obs_lines) == 1 and ("return" in lower or "refund" in lower) and "policy" not in lower:
+                return {
+                    "action": "tool",
+                    "tool_name": "initiate_refund",
+                    "tool_args": {"order_id_or_number": order_ref, "reason": "Customer requested return"},
+                    "summary": f"Evaluating refund policy for {order_ref}.",
+                }
+
+            return {
+                "action": "final",
+                "summary": "Customer request answered from store data.",
+                "final_message": obs_lines[-1][:240],
+            }
+
+        is_insight = "you are insight" in system_prompt.lower()
+        if is_insight:
+            obs_lines = [
+                line[len("tool_result:"):].strip()
+                for line in user_prompt.splitlines()
+                if line.startswith("tool_result:")
+            ]
+            if not obs_lines:
+                if "expense" in lower:
+                    return {
+                        "action": "tool",
+                        "tool_name": "get_expenses",
+                        "tool_args": {"days": 30},
+                        "summary": "Aggregating 30-day store expenses by category.",
+                    }
+                if "breakdown" in lower or "category" in lower or "channel" in lower:
+                    return {
+                        "action": "tool",
+                        "tool_name": "breakdown_by",
+                        "tool_args": {"dimension": "channel" if "channel" in lower else "category", "days": 30},
+                        "summary": "Computing revenue breakdown.",
+                    }
+                return {
+                    "action": "tool",
+                    "tool_name": "detect_anomaly",
+                    "tool_args": {"days": 30},
+                    "summary": "Checking 30-day sales z-score for anomalies.",
+                }
+            return {
+                "action": "final",
+                "summary": "Business decision intelligence analysis complete.",
+                "final_message": obs_lines[-1][:240],
+            }
+
+        is_fulfilment = "you are fulfilment" in system_prompt.lower()
+        if is_fulfilment:
+            ord_match = re.search(r"\b(ORD-\d{4}-\d{4})\b", user_prompt.upper())
+            order_ref = ord_match.group(1) if ord_match else "ORD-2026-0003"
+            obs_lines = [
+                line[len("tool_result:"):].strip()
+                for line in user_prompt.splitlines()
+                if line.startswith("tool_result:")
+            ]
+            if not obs_lines:
+                if "track" in lower:
+                    return {
+                        "action": "tool",
+                        "tool_name": "track_shipment",
+                        "tool_args": {"order_id_or_tracking": order_ref},
+                        "summary": f"Tracking shipment for {order_ref}.",
+                    }
+                return {
+                    "action": "tool",
+                    "tool_name": "get_order",
+                    "tool_args": {"order_id_or_number": order_ref},
+                    "summary": f"Loading order details for {order_ref}.",
+                }
+            if len(obs_lines) == 1:
+                if "track" in lower:
+                    return {
+                        "action": "final",
+                        "summary": f"Shipment status retrieved for {order_ref}.",
+                        "final_message": f"Shipment status: {obs_lines[-1][:180]}",
+                    }
+                if "split" in lower:
+                    return {
+                        "action": "tool",
+                        "tool_name": "split_shipment",
+                        "tool_args": {"order_id_or_number": order_ref},
+                        "summary": f"Checking split-shipment stock allocation for {order_ref}.",
+                    }
+                return {
+                    "action": "tool",
+                    "tool_name": "assign_location",
+                    "tool_args": {"order_id_or_number": order_ref, "location_name_or_id": "Main Store"},
+                    "summary": f"Assigning Main Store to fulfil {order_ref}.",
+                }
+            if len(obs_lines) == 2 and "split" not in lower:
+                return {
+                    "action": "tool",
+                    "tool_name": "book_shipment",
+                    "tool_args": {"order_id_or_number": order_ref, "courier": "Delhivery Local"},
+                    "summary": f"Booking Delhivery Local shipment for {order_ref}.",
+                }
+            return {
+                "action": "final",
+                "summary": f"Completed fulfilment workflow for {order_ref}.",
+                "final_message": f"Fulfilment complete for {order_ref}: {obs_lines[-1][:180]}",
+            }
+
         if is_procurement:
             obs_lines = [
                 line[len("tool_result:"):].strip()

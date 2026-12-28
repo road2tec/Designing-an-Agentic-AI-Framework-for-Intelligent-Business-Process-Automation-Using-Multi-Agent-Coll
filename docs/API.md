@@ -278,6 +278,39 @@ Money values are stored and returned as integer `paise` (`pricePaise`) alongside
 
 ---
 
+## Orders & Fulfilment (Step 5)
+
+### `GET /api/v1/orders`
+- **Access:** `staff`, `manager`, `owner` (all orders); `customer` (own orders only).
+- **Query Params:** `status`, `page`, `limit`.
+
+### `GET /api/v1/orders/:id`
+- **Access:** `staff`, `manager`, `owner`, or the order's `customerId` (`403` for other customers).
+
+### `PATCH /api/v1/orders/:id/status`
+- **Access:** `staff`, `manager`, `owner`. Body: `{ "status": "confirmed" | "packed" | "shipped" | "delivered" }`.
+
+### `POST /api/v1/orders`
+- **Access:** `customer`. Body: `{ "items": [{ "productId": "...", "quantity": 2 }] }`. Server computes `totalPaise`.
+
+---
+
+## Returns, Analytics, Policies & Notifications (Steps 6–8)
+
+### `GET /api/v1/returns` & `POST /api/v1/returns`
+- **Access:** `customer` (own orders/returns) and `staff`, `manager`, `owner`.
+
+### `GET /api/v1/analytics/overview`
+- **Access:** `manager`, `owner`. Returns 30-day revenue, expenses, net margin, sales anomaly z-score, and category breakdown.
+
+### `GET /api/v1/policies` & `PATCH /api/v1/policies/:key`
+- **Access:** `manager`, `owner`. Updates policy value and appends an `audit_logs` record.
+
+### `GET /api/v1/notifications` & `PATCH /api/v1/notifications/:id/read`
+- **Access:** Any authenticated user (scoped to own `userId`).
+
+---
+
 ## Socket.IO Events
 - Connect with `{ auth: { token: "<jwt>" } }`.
 - Server verifies JWT + DB `isActive` and joins `user:<userId>` and `role:<role>`.

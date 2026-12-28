@@ -1,11 +1,6 @@
 import React from 'react';
-import { RoleHomeScreen } from '@/features/shared/RoleHomeScreen';
+import { InsightsDashboardScreen } from '@/features/analytics/InsightsDashboardScreen';
 
-export default function ManagerDashboardScreen() {
-  return (
-    <RoleHomeScreen
-      comingSoonTitle="Manager Control Center"
-      comingSoonDescription="Pending approvals, store KPIs, and live agent governance will appear here in Steps 3 and 7."
-    />
-  );
+export default function ManagerDashboardRoute() {
+  return <InsightsDashboardScreen title="Manager Dashboard" />;
 }

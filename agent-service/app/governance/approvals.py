@@ -151,6 +151,30 @@ async def execute_idempotent_action(
                 "updatedAt": now,
             }
         )
+    elif action_type == "process_refund" and action_payload and "refundPayload" in action_payload:
+        rf = action_payload["refundPayload"]
+        await db["returns"].insert_one(
+            {
+                "orderId": ObjectId(rf["orderId"]),
+                "customerId": ObjectId(user_id),
+                "reason": rf.get("reason", note),
+                "refundPaise": int(rf["refundPaise"]),
+                "status": "refunded",
+                "createdAt": now,
+                "updatedAt": now,
+            }
+        )
+        await db["notifications"].insert_one(
+            {
+                "userId": ObjectId(user_id),
+                "title": "Refund Processed",
+                "body": f"Refund for {rf.get('orderNumber', '')} (Rs. {value_paise / 100:.2f}) has been processed.",
+                "type": "refund",
+                "isRead": False,
+                "createdAt": now,
+                "updatedAt": now,
+            }
+        )
 
     await write_audit_log(
         db,

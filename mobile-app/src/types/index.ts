@@ -147,3 +147,24 @@ export interface PurchaseOrderRecord {
   status: string;
   createdAt: string;
 }
+
+export interface ShipmentInfo {
+  id: string;
+  courier: string;
+  trackingNo: string;
+  status: string;
+  eta: string;
+}
+
+export interface OrderRecord {
+  id: string;
+  orderNumber: string;
+  customerId: string;
+  items: { productId: string; name: string; quantity: number; unitPricePaise: number }[];
+  channel: string;
+  status: 'pending' | 'confirmed' | 'packed' | 'shipped' | 'delivered' | 'cancelled';
+  totalPaise: number;
+  totalRupees: number;
+  shipment: ShipmentInfo | null;
+  createdAt: string;
+}

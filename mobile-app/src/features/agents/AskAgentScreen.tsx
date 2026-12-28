@@ -25,18 +25,26 @@ import {
 import { useTheme } from '@/theme/ThemeProvider';
 import { LiveAgentView } from './LiveAgentView';
 
-const SUGGESTIONS = [
+const DEFAULT_SUGGESTIONS = [
   'Run a system check',
   'Run a test action of Rs. 800',
   'Run a test action of Rs. 3500',
-  'Forecast demand for Basmati Rice',
+  'Draft a purchase order for GRN-001',
 ];
 
 function createIdempotencyKey(): string {
   return `task-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export function AskAgentScreen() {
+export function AskAgentScreen({
+  title = 'Ask RetailMind AI',
+  subtitle = 'Submit a task to the orchestrator and watch it execute live.',
+  suggestions = DEFAULT_SUGGESTIONS,
+}: {
+  title?: string;
+  subtitle?: string;
+  suggestions?: string[];
+}) {
   const { colors, spacing } = useTheme();
   const dispatch = useAppDispatch();
   const {
@@ -74,9 +82,9 @@ export function AskAgentScreen() {
     <Screen scroll>
       <View style={{ gap: spacing.lg }}>
         <View style={{ gap: spacing.xs }}>
-          <AppText variant="title">Ask RetailMind AI</AppText>
+          <AppText variant="title">{title}</AppText>
           <AppText variant="body" tone="secondary">
-            Submit a task to the orchestrator and watch it execute live.
+            {subtitle}
           </AppText>
         </View>
 
@@ -94,7 +102,7 @@ export function AskAgentScreen() {
             />
 
             <View style={[styles.chips, { gap: spacing.xs }]}>
-              {SUGGESTIONS.map((s) => (
+              {suggestions.map((s) => (
                 <Chip
                   key={s}
                   label={s}

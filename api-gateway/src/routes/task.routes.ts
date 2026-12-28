@@ -16,28 +16,28 @@ router.use(authenticate);
 
 router.post(
   '/',
-  requireRoles('staff', 'manager'),
+  requireRoles('staff', 'manager', 'customer'),
   validate({ body: createTaskSchema }),
   taskController.createTask,
 );
 
 router.get(
   '/',
-  requireRoles('staff', 'manager', 'owner'),
+  requireRoles('staff', 'manager', 'owner', 'customer'),
   validate({ query: listTasksQuerySchema }),
   taskController.listTasks,
 );
 
 router.get(
   '/:id',
-  requireRoles('staff', 'manager', 'owner'),
+  requireRoles('staff', 'manager', 'owner', 'customer'),
   validate({ params: taskIdParamSchema }),
   taskController.getTaskById,
 );
 
 router.get(
   '/:id/events',
-  requireRoles('staff', 'manager', 'owner'),
+  requireRoles('staff', 'manager', 'owner', 'customer'),
   validate({ params: taskIdParamSchema, query: taskEventsQuerySchema }),
   taskController.getTaskEvents,
 );

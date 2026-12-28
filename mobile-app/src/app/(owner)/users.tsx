@@ -1,13 +1,6 @@
 import React from 'react';
-import { PlaceholderTabScreen } from '@/features/shared/PlaceholderTabScreen';
+import { UsersManagementScreen } from '@/features/owner/UsersManagementScreen';
 
-export default function OwnerUsersScreen() {
-  return (
-    <PlaceholderTabScreen
-      title="Team & Roles"
-      stepLabel="Step 7"
-      icon="people-outline"
-      description="Create staff, manager, and owner accounts, and manage active status."
-    />
-  );
+export default function OwnerUsersRoute() {
+  return <UsersManagementScreen />;
 }

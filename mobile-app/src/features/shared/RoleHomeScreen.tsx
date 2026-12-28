@@ -5,14 +5,22 @@ import {
   AppText,
   Avatar,
   Badge,
+  BottomSheet,
   Card,
   EmptyState,
+  IconButton,
+  ListRow,
   OfflineBanner,
   Screen,
   Skeleton,
 } from '@/components/ui';
 import { useAppSelector } from '@/hooks';
 import { fetchHealthRequest } from '@/services/authService';
+import {
+  fetchNotificationsRequest,
+  markNotificationReadRequest,
+  NotificationRecord,
+} from '@/services/managementService';
 import { useTheme } from '@/theme/ThemeProvider';
 import { HealthData, NormalizedApiError } from '@/types';
 import { getRoleLabel } from '@/utils/roleRoutes';
@@ -31,11 +39,14 @@ export function RoleHomeScreen({
   comingSoonTitle: string;
   comingSoonDescription: string;
 }) {
-  const { spacing } = useTheme();
+  const { colors, spacing } = useTheme();
   const user = useAppSelector((s) => s.auth.user);
   const [health, setHealth] = useState<HealthData | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<NotificationRecord[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const loadHealth = useCallback(async () => {
     setLoading(true);
@@ -73,6 +84,16 @@ export function RoleHomeScreen({
           setLoading(false);
         }
       });
+
+    fetchNotificationsRequest()
+      .then((res) => {
+        if (active) {
+          setNotifications(res.notifications);
+          setUnreadCount(res.unreadCount);
+        }
+      })
+      .catch(() => {});
+
     return () => {
       active = false;
     };
@@ -92,6 +113,18 @@ export function RoleHomeScreen({
             </AppText>
           </View>
           {user ? <Badge label={getRoleLabel(user.role)} tone="primary" /> : null}
+          <IconButton
+            accessibilityLabel="Notifications"
+            variant="muted"
+            onPress={() => setNotifOpen(true)}
+            icon={
+              <Ionicons
+                name={unreadCount > 0 ? 'notifications' : 'notifications-outline'}
+                size={20}
+                color={unreadCount > 0 ? colors.accent : colors.text}
+              />
+            }
+          />
         </View>
 
         {errorMsg ? (
@@ -163,6 +196,43 @@ export function RoleHomeScreen({
           description={comingSoonDescription}
         />
       </View>
+
+      <BottomSheet
+        visible={notifOpen}
+        onClose={() => setNotifOpen(false)}
+        title={`Notifications${unreadCount > 0 ? ` (${unreadCount})` : ''}`}
+      >
+        {notifications.length === 0 ? (
+          <EmptyState
+            icon="notifications-off-outline"
+            title="No notifications"
+            description="Agent actions, approvals, and refunds will notify you here."
+          />
+        ) : (
+          <View style={{ gap: spacing.xs }}>
+            {notifications.slice(0, 8).map((n) => (
+              <ListRow
+                key={n._id}
+                title={n.title}
+                subtitle={n.body}
+                right={!n.isRead ? <Badge label="New" tone="accent" /> : undefined}
+                onPress={() => {
+                  if (!n.isRead) {
+                    void markNotificationReadRequest(n._id).then(() => {
+                      setNotifications((prev) =>
+                        prev.map((item) =>
+                          item._id === n._id ? { ...item, isRead: true } : item,
+                        ),
+                      );
+                      setUnreadCount((c) => Math.max(0, c - 1));
+                    });
+                  }
+                }}
+              />
+            ))}
+          </View>
+        )}
+      </BottomSheet>
     </Screen>
   );
 }

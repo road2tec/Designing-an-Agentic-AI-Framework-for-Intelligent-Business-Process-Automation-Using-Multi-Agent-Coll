@@ -1,11 +1,6 @@
 import React from 'react';
-import { RoleHomeScreen } from '@/features/shared/RoleHomeScreen';
+import { InsightsDashboardScreen } from '@/features/analytics/InsightsDashboardScreen';
 
-export default function OwnerInsightsScreen() {
-  return (
-    <RoleHomeScreen
-      comingSoonTitle="Owner Insights & Analytics"
-      comingSoonDescription="Sales anomaly detection, revenue vs. expense breakdowns, and AI decision intelligence will appear in Step 7."
-    />
-  );
+export default function OwnerInsightsRoute() {
+  return <InsightsDashboardScreen title="Owner Insights" />;
 }
